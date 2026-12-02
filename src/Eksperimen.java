@@ -24,7 +24,7 @@ public class Eksperimen {
         Path fileCSV = Path.of("hasil_eksperimen.csv");
 
         int totalKasus = 0;
-        boolean ditemukanMasalah = false;
+        int jumlahKasusBermasalah = 0;
 
         try (BufferedWriter writer = Files.newBufferedWriter(fileCSV)) {
 
@@ -33,7 +33,6 @@ public class Eksperimen {
             writer.newLine();
 
             // Menguji jumlah anggota dari 4 sampai 15
-            pengujian:
             for (int n = 4; n <= 15; n++) {
 
                 // Menguji jumlah platform dari 2 sampai 4
@@ -66,29 +65,29 @@ public class Eksperimen {
 
                         // Menulis semua hasil ke CSV
                         for (Pengukuran h : hasilPengujian) {
-
-                            writer.write(n + "," + p + "," + seed + "," + h.algoritma() + "," + h.biaya() + "," + h.jumlahTransfer() + "," + h.waktuNs());
-
+                            writer.write(n + "," + p + "," + seed + ","  + h.algoritma() + "," + h.biaya() + ","  + h.jumlahTransfer() + "," + h.waktuNs());
                             writer.newLine();
                         }
 
                         writer.flush();
                         totalKasus++;
 
+                        // Penanda jika ditemukan masalah pada kasus ini
+                        boolean adaMasalah = false;
+
                         // Mengambil hasil DP dan kedua Greedy
                         Pengukuran hasilDP = hasilPengujian.get(2);
                         Pengukuran hasilGreedyBiasa = hasilPengujian.get(0);
                         Pengukuran hasilGreedyBiaya = hasilPengujian.get(1);
 
-                        // DP tidak boleh lebih mahal dari Greedy
-                        if (hasilDP.biaya() > hasilGreedyBiasa.biaya() || hasilDP.biaya() > hasilGreedyBiaya.biaya()) {
+                        // Memeriksa apakah biaya DP lebih mahal dari Greedy
+                        if (hasilDP.biaya() > hasilGreedyBiasa.biaya()
+                                || hasilDP.biaya() > hasilGreedyBiaya.biaya()) {
 
                             System.out.println("PERINGATAN: Biaya DP lebih mahal dari Greedy!");
-
                             System.out.println("n=" + n + ", p=" + p + ", seed=" + seed);
 
-                            ditemukanMasalah = true;
-                            break pengujian;
+                            adaMasalah = true;
                         }
 
                         // Membandingkan DP dengan Brute Force
@@ -99,12 +98,15 @@ public class Eksperimen {
                             if (hasilDP.biaya() != hasilBruteForce.biaya() || hasilDP.jumlahTransfer() != hasilBruteForce.jumlahTransfer()) {
 
                                 System.out.println("PERINGATAN: Hasil DP berbeda dari Brute Force!");
-
                                 System.out.println("n=" + n + ", p=" + p + ", seed=" + seed);
 
-                                ditemukanMasalah = true;
-                                break pengujian;
+                                adaMasalah = true;
                             }
+                        }
+
+                        // Menghitung jumlah kasus yang memiliki masalah
+                        if (adaMasalah) {
+                            jumlahKasusBermasalah++;
                         }
 
                         // Menampilkan perkembangan pengujian
@@ -126,9 +128,10 @@ public class Eksperimen {
 
         System.out.println("\nEksperimen selesai.");
         System.out.println("Total kasus diuji: " + totalKasus);
+        System.out.println("Jumlah kasus bermasalah: " + jumlahKasusBermasalah);
         System.out.println("File hasil: " + fileCSV.toAbsolutePath());
 
-        if (ditemukanMasalah) {
+        if (jumlahKasusBermasalah > 0) {
             System.out.println("Ada hasil yang tidak sesuai. Periksa kembali algoritma.");
         } else {
             System.out.println("Tidak ditemukan perbedaan pada pemeriksaan hasil.");
@@ -139,12 +142,12 @@ public class Eksperimen {
     private static Pengukuran ukur(String nama, Kontrak.Solver solver, Kontrak.Kasus kasus) {
 
         // Warm-up: menjalankan algoritma sebelum pengukuran
-        solver.selesaikan(kasus);
+        solver.solve(kasus);
 
         // Mengukur waktu hanya saat algoritma dijalankan
         long mulai = System.nanoTime();
 
-        List<Kontrak.Transfer> hasil = solver.selesaikan(kasus);
+        List<Kontrak.Transfer> hasil = solver.solve(kasus);
 
         long selesai = System.nanoTime();
 

@@ -6,7 +6,7 @@ import java.util.List;
 public class GreedySadarBiaya implements Kontrak.Solver {
 
     @Override
-    public List<Kontrak.Transfer> selesaikan(Kontrak.Kasus kasus) {
+    public List<Kontrak.Transfer> solve(Kontrak.Kasus kasus) {
         Validator.periksaKasus(kasus);
 
         int n = kasus.anggota().size();

@@ -11,7 +11,7 @@ public class BruteForce implements Kontrak.Solver {
     private long biayaTerbaik;
 
     @Override
-    public List<Kontrak.Transfer> selesaikan(Kontrak.Kasus kasus) {
+    public List<Kontrak.Transfer> solve(Kontrak.Kasus kasus) {
         Validator.periksaKasus(kasus);
 
         // Ambil anggota dengan saldo tidak nol
