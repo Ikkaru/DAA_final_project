@@ -35,9 +35,23 @@ public class SolveDP implements Solver {
         int[] anggotaAktif = Arrays.copyOf(temp, k);
         List<Transfer> hasil = new ArrayList<>();
 
+        // Bobot menggabungkan biaya transfer dan jumlah transaksi.
+        long[][] weight = new long[k][k];
+        for (int i = 0; i < k; i++) {
+            int platformI = daftarAnggota.get(anggotaAktif[i]).platform();
+            for (int j = 0; j < k; j++) {
+                int platformJ = daftarAnggota.get(anggotaAktif[j]).platform();
+                weight[i][j] = biayaTarif[platformI][platformJ] * 100L + 1L;
+            }
+        }
+
         // Untuk kasus besar, hindari DP eksponensial dan selesaikan dengan greedy.
         if (k > BATAS_DP) {
-            selesaikanKelompok(anggotaAktif, daftarAnggota, biayaTarif, hasil);
+            int[] semuaAnggota = new int[k];
+            for (int i = 0; i < k; i++) {
+                semuaAnggota[i] = i;
+            }
+            selesaikanKelompok(semuaAnggota, anggotaAktif, daftarAnggota, weight, hasil);
             return hasil;
         }
 
@@ -93,10 +107,10 @@ public class SolveDP implements Solver {
             int posisi = 0;
             for (int i = 0; i < k; i++) {
                 if ((kelompok & (1 << i)) != 0) {
-                    anggotaKelompok[posisi++] = anggotaAktif[i];
+                    anggotaKelompok[posisi++] = i;
                 }
             }
-            selesaikanKelompok(anggotaKelompok, daftarAnggota, biayaTarif, hasil);
+            selesaikanKelompok(anggotaKelompok, anggotaAktif, daftarAnggota, weight, hasil);
             mask ^= kelompok;
         }
 
@@ -105,13 +119,15 @@ public class SolveDP implements Solver {
 
     private static void selesaikanKelompok(
             int[] anggotaKelompok,
+            int[] anggotaAktif,
             List<Anggota> daftarAnggota,
-            long[][] biayaTarif,
+            long[][] weight,
             List<Transfer> hasil) {
-        // Pasangkan pengutang dengan penerima berbiaya terendah sampai saldo lunas.
+        // Pilih pasangan pengutang-penerima dengan bobot terkecil sampai lunas.
         long[] sisaSaldo = new long[anggotaKelompok.length];
         for (int i = 0; i < anggotaKelompok.length; i++) {
-            sisaSaldo[i] = daftarAnggota.get(anggotaKelompok[i]).saldo();
+            int indeksAktif = anggotaKelompok[i];
+            sisaSaldo[i] = daftarAnggota.get(anggotaAktif[indeksAktif]).saldo();
         }
 
         while (true) {
@@ -123,16 +139,13 @@ public class SolveDP implements Solver {
                 if (sisaSaldo[i] >= 0) {
                     continue;
                 }
-                int platformPengirim = daftarAnggota.get(anggotaKelompok[i]).platform();
-
                 for (int j = 0; j < anggotaKelompok.length; j++) {
                     if (sisaSaldo[j] <= 0) {
                         continue;
                     }
-                    int platformPenerima = daftarAnggota.get(anggotaKelompok[j]).platform();
-                    long biaya = biayaTarif[platformPengirim][platformPenerima];
-                    if (biaya < biayaTerendah) {
-                        biayaTerendah = biaya;
+                    long bobotTransfer = weight[anggotaKelompok[i]][anggotaKelompok[j]];
+                    if (bobotTransfer < biayaTerendah) {
+                        biayaTerendah = bobotTransfer;
                         pengirim = i;
                         penerima = j;
                     }
@@ -145,8 +158,8 @@ public class SolveDP implements Solver {
 
             long nominal = Math.min(-sisaSaldo[pengirim], sisaSaldo[penerima]);
             hasil.add(new Transfer(
-                    anggotaKelompok[pengirim],
-                    anggotaKelompok[penerima],
+                    anggotaAktif[anggotaKelompok[pengirim]],
+                    anggotaAktif[anggotaKelompok[penerima]],
                     nominal));
             sisaSaldo[pengirim] += nominal;
             sisaSaldo[penerima] -= nominal;
