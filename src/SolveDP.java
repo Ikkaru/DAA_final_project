@@ -3,7 +3,6 @@ package src;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
 import src.Kontrak.Anggota;
 import src.Kontrak.Kasus;
 import src.Kontrak.Solver;
