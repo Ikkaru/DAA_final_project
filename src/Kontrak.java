@@ -1,3 +1,4 @@
+package src;
 import java.util.List;
 
 public final class Kontrak {
@@ -33,6 +34,6 @@ public final class Kontrak {
 
     // Aturan yang harus diikuti oleh setiap algoritma
     public interface Solver {
-        List<Transfer> selesaikan(Kasus kasus);
+        List<Transfer> solve(Kasus kasus);
     }
 }

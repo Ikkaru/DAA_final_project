@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1570" viewBox="0 0 1100 1570" role="img" aria-labelledby="title description">
+  <title id="title">Alur Algoritma Bitmask DP untuk Penyelesaian Saldo</title>
+  <desc id="description">Diagram alur validasi, filter saldo, fallback untuk lebih dari 16 anggota aktif, optimasi partisi subset bersaldo nol, rekonstruksi kelompok, dan pembuatan transfer.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/>
+    </marker>
+    <style>
+      text { font-family: "Times New Roman", Times, serif; fill: #000000; }
+      .node { fill: #ffffff; stroke: #000000; stroke-width: 2; }
+      .process { fill: #ffffff; stroke: #000000; stroke-width: 2; }
+      .dp { fill: #ffffff; stroke: #000000; stroke-width: 2; }
+      .fallback { fill: #ffffff; stroke: #000000; stroke-width: 2; }
+      .terminal { fill: #ffffff; stroke: #000000; stroke-width: 2; }
+      .decision { fill: #ffffff; stroke: #000000; stroke-width: 2; }
+      .label { font-size: 17px; font-weight: 650; text-anchor: middle; }
+      .detail { font-size: 14px; fill: #000000; text-anchor: middle; }
+      .edge { fill: none; stroke: #000000; stroke-width: 2.2; marker-end: url(#arrow); }
+      .branch { font-size: 13px; font-weight: 700; fill: #000000; }
+      .small { font-size: 12px; fill: #000000; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="1570" fill="#ffffff"/>
+
+  <!-- Connectors -->
+  <path class="edge" d="M550 145V185"/>
+  <path class="edge" d="M550 255V295"/>
+  <path class="edge" d="M550 370V395"/>
+  <path class="edge" d="M460 445H350V510"/>
+  <path class="edge" d="M550 495V555"/>
+  <path class="edge" d="M650 620H790V700"/>
+  <path class="edge" d="M550 685V715"/>
+  <path class="edge" d="M550 790V815"/>
+  <path class="edge" d="M550 890V915"/>
+  <path class="edge" d="M550 990V1015"/>
+  <path class="edge" d="M550 1135V1160"/>
+  <path class="edge" d="M550 1240V1265"/>
+  <path class="edge" d="M550 1365V1400"/>
+  <path class="edge" d="M350 585V630"/>
+  <path class="edge" d="M910 815V870"/>
+
+  <!-- Main flow -->
+  <rect x="485" y="105" width="130" height="40" class="terminal"/>
+  <text x="550" y="131" class="label">Mulai</text>
+
+  <rect x="390" y="185" width="320" height="70" class="process"/>
+  <text x="550" y="214" class="label">Validasi kasus</text>
+  <text x="550" y="237" class="detail">Total saldo harus sama dengan nol</text>
+
+  <rect x="390" y="295" width="320" height="75" class="process"/>
+  <text x="550" y="325" class="label">Filter anggota aktif</text>
+  <text x="550" y="348" class="detail">Simpan indeks anggota dengan saldo bukan nol</text>
+
+  <polygon points="550,395 640,445 550,495 460,445" class="decision"/>
+  <text x="550" y="441" class="label">Ada anggota</text>
+  <text x="550" y="462" class="detail">aktif?</text>
+  <text x="392" y="432" class="branch">YA</text>
+  <text x="563" y="530" class="branch">TIDAK</text>
+
+  <rect x="205" y="510" width="290" height="75" class="terminal"/>
+  <text x="350" y="540" class="label">Kembalikan daftar kosong</text>
+  <text x="350" y="563" class="detail">Tidak ada saldo yang perlu diselesaikan</text>
+  <rect x="290" y="630" width="120" height="40" class="terminal"/>
+  <text x="350" y="656" class="label">Selesai</text>
+
+  <polygon points="550,555 650,620 550,685 450,620" class="decision"/>
+  <text x="550" y="615" class="label">Jumlah aktif</text>
+  <text x="550" y="638" class="detail">lebih dari 16?</text>
+  <text x="663" y="608" class="branch">YA</text>
+  <text x="563" y="706" class="branch">TIDAK</text>
+
+  <rect x="770" y="700" width="280" height="115" class="fallback"/>
+  <text x="910" y="732" class="label">Jalur greedy</text>
+  <text x="910" y="756" class="detail">Selesaikan semua anggota aktif</text>
+  <text x="910" y="779" class="detail">DP dilewati untuk menghindari</text>
+  <text x="910" y="799" class="detail">biaya eksponensial</text>
+  <rect x="850" y="870" width="120" height="40" class="terminal"/>
+  <text x="910" y="896" class="label">Selesai</text>
+
+  <rect x="390" y="715" width="320" height="75" class="dp"/>
+  <text x="550" y="745" class="label">Buat bitmask subset</text>
+  <text x="550" y="768" class="detail">Satu bit mewakili satu anggota aktif</text>
+
+  <rect x="390" y="815" width="320" height="75" class="dp"/>
+  <text x="550" y="845" class="label">Hitung jumlah saldo subset</text>
+  <text x="550" y="868" class="detail">Gunakan hasil subset yang bitnya dikurangi</text>
+
+  <rect x="390" y="915" width="320" height="75" class="dp"/>
+  <text x="550" y="945" class="label">Inisialisasi DP</text>
+  <text x="550" y="968" class="detail">dp[0] = 0; subset lain = tak hingga</text>
+
+  <rect x="360" y="1015" width="380" height="120" class="dp"/>
+  <text x="550" y="1045" class="label">Evaluasi setiap subset</text>
+  <text x="550" y="1071" class="detail">Untuk subset bersaldo nol, coba kelompok</text>
+  <text x="550" y="1093" class="detail">bersaldo nol yang memuat bit pertama</text>
+  <text x="550" y="1117" class="detail">Minimalkan dp[sisa] + ukuran kelompok - 1</text>
+
+  <rect x="390" y="1160" width="320" height="80" class="dp"/>
+  <text x="550" y="1191" class="label">Rekonstruksi kelompok</text>
+  <text x="550" y="1215" class="detail">Ikuti kelompok pilihan sampai mask kosong</text>
+
+  <rect x="360" y="1265" width="380" height="100" class="process"/>
+  <text x="550" y="1296" class="label">Buat transfer tiap kelompok</text>
+  <text x="550" y="1320" class="detail">Pilih pengutang-penerima dengan biaya rendah</text>
+  <text x="550" y="1344" class="detail">Kirim min(utang, piutang), lalu perbarui saldo</text>
+
+  <rect x="445" y="1400" width="210" height="55" class="terminal"/>
+  <text x="550" y="1434" class="label">Kembalikan transfer</text>
+
+</svg>
